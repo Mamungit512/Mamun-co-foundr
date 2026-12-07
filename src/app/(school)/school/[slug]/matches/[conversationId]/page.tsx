@@ -22,6 +22,7 @@ import ProposeMeetupPill from "@/features/meetups/ProposeMeetupPill";
 import ProposeMeetupModal from "@/features/meetups/ProposeMeetupModal";
 import ChatMeetupCard from "@/features/meetups/ChatMeetupCard";
 import { shortName } from "@/features/meetups/viewState";
+import MatchReasonLine from "@/features/matchReasons/MatchReasonLine";
 
 interface ConversationPageProps {
   params: Promise<{
@@ -231,6 +232,10 @@ export default function SchoolConversationPage({ params }: ConversationPageProps
           otherLastName={conversation?.otherParticipant?.last_name}
           onProposeAnother={() => setShowMeetupModal(true)}
         />
+      )}
+
+      {features.matchReasons && otherUserId && mutualSet.has(otherUserId) && (
+        <MatchReasonLine otherUserId={otherUserId} className="mb-4" />
       )}
 
       {/* Notices */}

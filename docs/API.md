@@ -78,6 +78,15 @@ Every meetups route returns **404 when the flag is off** for the caller's school
 
 Emails are sent after the response (`after()`), claimed atomically on the meetup row before Resend is called, so they are never sent twice. There is no retry. Times are stored in UTC and validated and shown in America/Chicago.
 
+## Why you were matched (school, behind `match-reasons-v1`)
+
+Every route returns **404 when the flag is off** for the caller's school (`MATCH_REASONS_V1_ORGS`, a comma-separated list of school slugs; unset means off everywhere). The line is built on request from three profile fields (sector interests, intent, founder archetype) with fixed templates. It is never stored, logged or sent anywhere else, and no AI model is involved.
+
+| Method | Path                               | Auth           | Description                                                                                                                                                             |
+| ------ | ---------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/match-reason?with={userId}`  | Auth           | `{ matched, reason, hidden }` for the caller and a mutual We Match. Unmatched pairs get `{ matched: false, reason: null }`; a line the caller hid comes back as `{ hidden: true, reason: null }`. |
+| POST   | `/api/match-reason`                | Auth · 30/hour | Hide the line for one match: `{ otherUserId }`. Only changes the caller's own view. 404 if not a mutual match.                                                          |
+
 ## Messaging
 
 | Method     | Path                                  | Auth | Description                                                                                                                                                                                                                                                                               |
