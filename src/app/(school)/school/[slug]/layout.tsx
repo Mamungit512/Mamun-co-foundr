@@ -9,6 +9,7 @@ import { getVerifiedPrimaryEmail, getOrgAdminEmails } from "@/features/school/au
 import PublicFooter from "@/features/school/components/landing/PublicFooter";
 import { getSchoolSeo } from "@/features/school/seo";
 import { isMeetupsEnabled } from "@/features/meetups/flag";
+import { isMatchReasonsEnabled } from "@/features/matchReasons/flag";
 
 export async function generateMetadata({
   params,
@@ -90,7 +91,10 @@ export default async function SchoolSlugLayout({
       orgId={org.id}
       schoolName={org.name}
       config={cfg}
-      features={{ meetups: isMeetupsEnabled(slug) }}
+      features={{
+        meetups: isMeetupsEnabled(slug),
+        matchReasons: isMatchReasonsEnabled(slug),
+      }}
     >
       <div
         style={
