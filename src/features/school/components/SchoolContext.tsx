@@ -9,7 +9,7 @@ type SchoolContextValue = {
   schoolName: string;
   config: OrgConfig;
   /** Server-resolved rollout switches for this school. */
-  features: { meetups: boolean };
+  features: { meetups: boolean; matchReasons: boolean };
 };
 
 const SchoolContext = createContext<SchoolContextValue | null>(null);

@@ -24,6 +24,8 @@ import {
   getSchoolFullName,
   SECTOR_INTEREST_LABELS,
 } from "@/features/school/data/utSchoolsAndMajors";
+import { useSchool } from "@/features/school/components/SchoolContext";
+import MatchReasonLine from "@/features/matchReasons/MatchReasonLine";
 
 interface ProfileDetailModalProps {
   profile: OnboardingData | null;
@@ -53,6 +55,7 @@ export default function ProfileDetailModal({
   weMatchPendingId,
 }: ProfileDetailModalProps) {
   const [viewingCofounderUserId, setViewingCofounderUserId] = useState<string | null>(null);
+  const { features } = useSchool();
 
   if (!profile) return null;
 
@@ -344,6 +347,9 @@ export default function ProfileDetailModal({
 
             {/* Sticky footer actions */}
             <div className="flex-shrink-0 border-t border-[var(--ui-border)] p-4">
+              {features.matchReasons && isMutual && (
+                <MatchReasonLine otherUserId={userId} className="mb-3" />
+              )}
               <div className="flex items-center gap-2">
                 {/* We Match */}
                 {isMutual ? (
