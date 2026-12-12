@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "@clerk/nextjs";
+import { FaFilePdf } from "react-icons/fa";
 import type { Semester } from "@/lib/semesters";
 import { createRequestGate } from "@/lib/requestGate";
+import { printWithTitle } from "@/lib/printWithTitle";
 import type { SemesterReport } from "@/features/school/services/reports/semesterMath";
 import { buildSemesterStory } from "@/features/school/services/reports/semesterStory";
 import { useSchool } from "@/features/school/components/SchoolContext";
@@ -15,6 +17,7 @@ import {
   progressIndex,
 } from "../lib/semesterReportProgress";
 import GenerateButton from "../semester/GenerateButton";
+import { AdminPrimaryButton } from "../ui/AdminPageHeader";
 import ReportView from "../semester/ReportView";
 
 type State =
@@ -134,7 +137,7 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
   return (
     <div className="space-y-6">
       <div
-        className="rounded-2xl border p-6 sm:p-8"
+        className="rounded-2xl border p-6 sm:p-8 print:hidden"
         style={{
           borderColor: "var(--ui-border)",
           backgroundColor: "var(--ui-bg)",
@@ -200,6 +203,23 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
           </p>
         )}
       </div>
+
+      {report && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
+          <p className="text-sm" style={{ color: "var(--ui-text-muted)" }}>
+            To forward it, choose Save as PDF as the destination in the print
+            window.
+          </p>
+          <AdminPrimaryButton
+            onClick={() =>
+              printWithTitle(story?.title ?? report.semester.label)
+            }
+          >
+            <FaFilePdf className="h-3.5 w-3.5" />
+            Save as PDF
+          </AdminPrimaryButton>
+        </div>
+      )}
 
       {report && (
         <ReportView

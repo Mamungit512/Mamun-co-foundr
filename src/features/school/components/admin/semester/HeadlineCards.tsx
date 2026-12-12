@@ -67,7 +67,7 @@ export default function HeadlineCards({ report }: { report: SemesterReport }) {
   ];
 
   return (
-    <div className="report-block grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="report-block grid gap-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 print:break-inside-avoid">
       {cards.map((card, i) => (
         <AdminStatCard
           key={card.label}

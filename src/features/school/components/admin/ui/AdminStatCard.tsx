@@ -82,7 +82,11 @@ export default function AdminStatCard({
       >
         {label}
       </p>
-      <p className="mt-2 flex items-baseline gap-2">
+      <p
+        className={`mt-2 flex items-baseline ${
+          valueText === undefined ? "gap-2" : "flex-wrap gap-x-2"
+        }`}
+      >
         {valueText === undefined ? (
           <>
             <span
@@ -96,7 +100,7 @@ export default function AdminStatCard({
           </>
         ) : (
           <span
-            className={`font-semibold tracking-tight tabular-nums ${
+            className={`font-semibold tracking-tight whitespace-nowrap tabular-nums ${
               /[^\d,]/.test(valueText) ? "text-2xl" : "text-4xl"
             }`}
             style={{ color: "var(--ui-text)" }}

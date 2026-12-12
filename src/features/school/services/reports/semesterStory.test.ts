@@ -158,13 +158,13 @@ describe("small counts", () => {
       },
     });
     expect(section(r, "showedUp")!.sentences).toEqual([
-      "fewer than 5 UT students signed up for UT co-foundr in Fall 2026, and fewer than 5 finished a founder profile.",
+      "Fewer than 5 UT students signed up for UT co-foundr in Fall 2026, and fewer than 5 finished a founder profile.",
       "The cohort now stands at fewer than 5 founders.",
     ]);
     expect(section(r, "connected")!.sentences).toEqual([
       "Students sent interest to each other fewer than 5 times.",
-      "fewer than 5 pairs matched with each other.",
-      "fewer than 5 conversations got started.",
+      "Fewer than 5 pairs matched with each other.",
+      "Fewer than 5 conversations got started.",
     ]);
   });
 
@@ -335,7 +335,7 @@ describe("every number in the story comes from the report", () => {
       for (const label of [report.semester.label, report.next?.label ?? ""]) {
         if (label) text = text.split(label).join("");
       }
-      text = text.split("fewer than 5").join("");
+      text = text.replace(/fewer than 5/gi, "");
 
       // Percentages: exactly the one rate, rounded.
       const percents = [...text.matchAll(/(\d+)%/g)].map((m) => Number(m[1]));

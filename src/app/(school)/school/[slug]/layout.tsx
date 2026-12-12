@@ -124,11 +124,16 @@ export default async function SchoolSlugLayout({
               : {}),
           } as React.CSSProperties
         }
-        className="flex min-h-screen flex-col bg-[var(--org-bg)] text-[var(--org-text)]"
+        className="group/page flex min-h-screen flex-col bg-[var(--org-bg)] text-[var(--org-text)]"
       >
-        <OrgHeaderSwitch slug={slug} schoolName={org.name} config={cfg} isSignedIn={!!userId} isAdmin={isAdmin} />
+        {/* Left out of a printed semester report, and only of that. */}
+        <div className="group-has-[.semester-report]/page:print:hidden">
+          <OrgHeaderSwitch slug={slug} schoolName={org.name} config={cfg} isSignedIn={!!userId} isAdmin={isAdmin} />
+        </div>
         <main className="flex flex-1 flex-col">{children}</main>
-        <PublicFooter slug={slug} />
+        <div className="group-has-[.semester-report]/page:print:hidden">
+          <PublicFooter slug={slug} />
+        </div>
       </div>
     </SchoolProvider>
   );

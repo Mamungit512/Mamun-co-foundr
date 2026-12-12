@@ -421,24 +421,33 @@ export default function SchoolAdminPage() {
       </AdminSecondaryButton>
     ) : null;
 
-  return (
-    <div className="admin-root mx-auto w-full max-w-6xl p-4 pt-8">
-      <AdminPageHeader
-        title={tabConfig.title}
-        subtitle={subtitle}
-        liveStatus={liveStatus}
-        actions={actions}
-      />
+  // The semester report is printed on its own, without the admin around it.
+  const printingReport = activeTab === "semester-report";
 
-      <AdminTabs
-        activeTab={activeTab}
-        onSelect={selectTab}
-        features={features}
-        counts={{
-          roster: activeStudents.length,
-          connections: overview?.connections.connections,
-        }}
-      />
+  return (
+    <div
+      className={`admin-root mx-auto w-full max-w-6xl p-4 pt-8 ${
+        printingReport ? "print:max-w-none print:p-0" : ""
+      }`}
+    >
+      <div className={printingReport ? "print:hidden" : undefined}>
+        <AdminPageHeader
+          title={tabConfig.title}
+          subtitle={subtitle}
+          liveStatus={liveStatus}
+          actions={actions}
+        />
+
+        <AdminTabs
+          activeTab={activeTab}
+          onSelect={selectTab}
+          features={features}
+          counts={{
+            roster: activeStudents.length,
+            connections: overview?.connections.connections,
+          }}
+        />
+      </div>
 
       <div key={activeTab} className="admin-view">
         {activeTab === "overview" && (

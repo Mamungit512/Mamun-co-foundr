@@ -17,7 +17,7 @@ type Props = {
 export default function SectionCard({ title, caption, index = 0, children }: Props) {
   return (
     <section
-      className={`report-block admin-enter ${adminCard}`}
+      className={`report-block admin-enter print:break-inside-avoid ${adminCard}`}
       style={{ ...adminCardStyle, ...staggerStyle(index) }}
     >
       <h3

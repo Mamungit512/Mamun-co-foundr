@@ -45,8 +45,12 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
 }
 
+// A sentence can open with a count, and a small count reads "fewer than 5", so
+// every sentence is given its capital here rather than in each template.
+const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 const present = (sentences: (string | null)[]) =>
-  sentences.filter((s): s is string => s !== null);
+  sentences.filter((s): s is string => s !== null).map(sentenceCase);
 
 /** Null when nothing happened in the semester: show the empty state instead. */
 export function buildSemesterStory(

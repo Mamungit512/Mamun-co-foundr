@@ -38,9 +38,9 @@ export default function ReportView({
       : "Confirmed dates";
 
   return (
-    <article className="semester-report space-y-6">
+    <article className="semester-report space-y-6 print:[-webkit-print-color-adjust:exact] print:[print-color-adjust:exact]">
       <div
-        className="report-block admin-enter rounded-2xl border p-6 sm:p-8"
+        className="report-block admin-enter rounded-2xl border p-6 sm:p-8 print:break-inside-avoid"
         style={{
           borderColor: "var(--ui-border)",
           backgroundColor: "var(--ui-surface)",

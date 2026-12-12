@@ -247,6 +247,27 @@ describe("link to student profiles", () => {
   });
 });
 
+describe("printing", () => {
+  const html = render(makeReport(), () => {});
+
+  it("keeps its colours, so the bars and logo disc survive a PDF", () => {
+    expect(html).toContain("print:[print-color-adjust:exact]");
+    expect(html).toContain("print:[-webkit-print-color-adjust:exact]");
+  });
+
+  it("never splits a block across two pages", () => {
+    const blocks = html.match(/class="[^"]*\breport-block\b[^"]*"/g) ?? [];
+    expect(blocks.length).toBeGreaterThan(5);
+    for (const block of blocks) {
+      expect(block).toContain("print:break-inside-avoid");
+    }
+  });
+
+  it("carries the class the print page rules are keyed on", () => {
+    expect(html).toContain('class="semester-report ');
+  });
+});
+
 describe("a semester with no activity", () => {
   it("shows the empty state and none of the sections", () => {
     const empty = makeReport({
@@ -288,7 +309,7 @@ describe("what the page shows across 300 varied reports", () => {
       }
       plain = plain
         .replace(/[A-Z][a-z]{2} \d{1,2}, \d{4}/g, "")
-        .split("fewer than 5").join("")
+        .replace(/fewer than 5/gi, "")
         .split("at least 5 meetups").join("")
         .replace(/\d+%/g, "");
 

@@ -16,7 +16,7 @@ export default function BreakdownSection({ report }: { report: SemesterReport })
   const hasTechnical = t.technical + t.nonTechnical + t.unknown > 0;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 print:grid-cols-2">
       <SectionCard
         title="Founders by school"
         caption={`Students who finished a profile in ${label}.`}
