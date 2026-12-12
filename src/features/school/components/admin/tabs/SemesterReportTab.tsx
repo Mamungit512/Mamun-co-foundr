@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useSession } from "@clerk/nextjs";
 import { FaFilePdf } from "react-icons/fa";
 import type { Semester } from "@/lib/semesters";
@@ -11,6 +12,7 @@ import { buildSemesterStory } from "@/features/school/services/reports/semesterS
 import { useSchool } from "@/features/school/components/SchoolContext";
 import { adminToast } from "../lib/adminToast";
 import { reportBranding } from "../lib/reportBranding";
+import { pickInitialSemester } from "../lib/semesterBanner";
 import {
   MIN_SPIN_MS,
   PROGRESS_MESSAGES,
@@ -36,6 +38,8 @@ type Props = {
 export default function SemesterReportTab({ onViewRoster }: Props) {
   const { session } = useSession();
   const { config, schoolName } = useSchool();
+  // A link (such as the report banner) can ask for a particular semester.
+  const requestedSemester = useSearchParams().get("semester");
 
   const [semesters, setSemesters] = useState<Semester[] | null>(null);
   const [semestersError, setSemestersError] = useState(false);
@@ -71,7 +75,10 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
       .then((data: { semesters: Semester[] }) => {
         if (cancelled) return;
         setSemesters(data.semesters);
-        setSemesterId((current) => current || data.semesters[0]?.id || "");
+        setSemesterId(
+          (current) =>
+            current || pickInitialSemester(data.semesters, requestedSemester),
+        );
       })
       .catch(() => {
         if (!cancelled) setSemestersError(true);
@@ -79,7 +86,7 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [session, getJson]);
+  }, [session, getJson, requestedSemester]);
 
   // Drives the progress message while the report builds.
   const startedAt = state.phase === "loading" ? state.startedAt : null;

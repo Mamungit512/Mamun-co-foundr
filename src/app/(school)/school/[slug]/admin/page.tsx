@@ -35,6 +35,7 @@ import SourcesTab from "@/features/school/components/admin/tabs/SourcesTab";
 import ReportsTab from "@/features/school/components/admin/tabs/ReportsTab";
 import MeetupsTab from "@/features/school/components/admin/tabs/MeetupsTab";
 import SemesterReportTab from "@/features/school/components/admin/tabs/SemesterReportTab";
+import SemesterReportBanner from "@/features/school/components/admin/semester/SemesterReportBanner";
 import { useSchool } from "@/features/school/components/SchoolContext";
 
 export default function SchoolAdminPage() {
@@ -43,7 +44,7 @@ export default function SchoolAdminPage() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
   // The Meetups tab exists only for schools with meetups switched on.
-  const { features } = useSchool();
+  const { features, orgId } = useSchool();
   const activeTab = parseAdminTab(tabParam, features);
 
   // Normalise stale or unknown links (e.g. the retired ?tab=analytics) so the
@@ -430,6 +431,18 @@ export default function SchoolAdminPage() {
         printingReport ? "print:max-w-none print:p-0" : ""
       }`}
     >
+      {!printingReport && (
+        <SemesterReportBanner
+          orgId={orgId}
+          onOpen={(semesterId) =>
+            router.push(
+              `?tab=semester-report&semester=${encodeURIComponent(semesterId)}`,
+              { scroll: false },
+            )
+          }
+        />
+      )}
+
       <div className={printingReport ? "print:hidden" : undefined}>
         <AdminPageHeader
           title={tabConfig.title}
