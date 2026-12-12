@@ -6,9 +6,11 @@ import {
   type SemesterReport,
 } from "./semesterMath";
 import { buildSemesterStory, type StoryOptions } from "./semesterStory";
-import { UT_ROADMAP } from "./semesterStoryCopy";
 
-const OPTIONS: StoryOptions = { orgName: "UT", roadmap: UT_ROADMAP };
+const OPTIONS: StoryOptions = {
+  orgName: "UT",
+  roadmap: ["Workspace Collaboration", "faculty check-ins"],
+};
 
 const BASE_METRICS: SemesterMetrics = {
   signups: 120,

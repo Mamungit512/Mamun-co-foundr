@@ -57,3 +57,23 @@ describe("meetups tab (per-school feature)", () => {
     expect(meetups?.hidden).toBeUndefined();
   });
 });
+
+describe("semester report tab", () => {
+  it("is reachable for every school, whatever its feature switches", () => {
+    expect(parseAdminTab("semester-report")).toBe("semester-report");
+    expect(parseAdminTab("semester-report", { meetups: false })).toBe("semester-report");
+    expect(parseAdminTab("semester-report", { meetups: true })).toBe("semester-report");
+  });
+
+  it("is not gated or hidden", () => {
+    const tab = ADMIN_TABS.find((t) => t.id === "semester-report");
+    expect(tab?.feature).toBeUndefined();
+    expect(tab?.hidden).toBeUndefined();
+    expect(tab?.label).toBe("Semester report");
+  });
+
+  it("sits after Reports in the tab bar", () => {
+    const ids = ADMIN_TABS.map((t) => t.id);
+    expect(ids.indexOf("semester-report")).toBe(ids.indexOf("reports") + 1);
+  });
+});

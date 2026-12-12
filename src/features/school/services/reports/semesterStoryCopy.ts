@@ -87,6 +87,3 @@ export const STORY_COPY = {
       `In ${c.next}, ${c.org} co-foundr is adding ${c.roadmap}.`,
   },
 };
-
-/** What is coming next for UT. Shown under "What's next". */
-export const UT_ROADMAP = ["Workspace Collaboration", "faculty check-ins"];

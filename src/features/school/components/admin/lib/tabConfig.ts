@@ -4,7 +4,8 @@ export type AdminTab =
   | "connections"
   | "meetups"
   | "sources"
-  | "reports";
+  | "reports"
+  | "semester-report";
 
 // Per-school rollout switches, resolved on the server (see useSchool().features).
 export type AdminFeatures = { meetups: boolean };
@@ -55,6 +56,12 @@ export const ADMIN_TABS: AdminTabConfig[] = [
     label: "Reports",
     title: "Reports",
     subtitle: "CSV snapshots, generated on demand.",
+  },
+  {
+    id: "semester-report",
+    label: "Semester report",
+    title: "The whole semester, on one page",
+    subtitle: "Pick a semester and tap the logo. Ready to save as PDF and forward.",
   },
 ];
 

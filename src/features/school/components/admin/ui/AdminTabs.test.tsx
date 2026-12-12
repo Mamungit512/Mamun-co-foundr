@@ -21,7 +21,7 @@ describe("AdminTabs", () => {
   it("always shows the other tabs", () => {
     for (const features of [undefined, { meetups: false }, { meetups: true }]) {
       const html = render(features);
-      for (const label of ["Overview", "Roster", "Connections", "Sources", "Reports"]) {
+      for (const label of ["Overview", "Roster", "Connections", "Sources", "Reports", "Semester report"]) {
         expect(html).toContain(label);
       }
     }

@@ -229,3 +229,36 @@ export function listSemesters(
     .filter((t) => new Date(t.startsAt).getTime() <= now.getTime())
     .sort((a, b) => byStart(b, a));
 }
+
+// ---------------------------------------------------------------------------
+// Display
+// ---------------------------------------------------------------------------
+
+const dayFormat = (timeZone: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+/** "Dec 12, 2026", read in the school's timezone. */
+export function formatDay(
+  iso: string,
+  timeZone: string = SCHOOL_TIME_ZONE,
+): string {
+  return dayFormat(timeZone).format(new Date(iso));
+}
+
+/**
+ * The dates a report counted, as the school sees them: "Aug 1, 2026 to
+ * Dec 31, 2026". The end of a semester is the first instant of the next one,
+ * so the last day shown is the day before it.
+ */
+export function formatSemesterRange(
+  semester: Pick<Semester, "startsAt" | "endsAt">,
+  timeZone: string = SCHOOL_TIME_ZONE,
+): string {
+  const lastInstant = new Date(new Date(semester.endsAt).getTime() - 1);
+  return `${formatDay(semester.startsAt, timeZone)} to ${formatDay(lastInstant.toISOString(), timeZone)}`;
+}

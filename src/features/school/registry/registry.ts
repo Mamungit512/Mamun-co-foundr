@@ -45,6 +45,10 @@ export const ORG_REGISTRY: Record<string, OrgConfig> = {
       logoUrl: "/orgs/ut/logo.svg",
       faviconUrl: "/orgs/ut/favicon.ico",
       wordmark: "University of Texas",
+      shortName: "UT",
+    },
+    semesterReport: {
+      roadmap: ["Workspace Collaboration", "faculty check-ins"],
     },
     landing: {
       headline: "Find your co-founder at the University of Texas.",

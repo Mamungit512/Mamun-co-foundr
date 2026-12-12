@@ -34,6 +34,7 @@ import ConnectionsTab, {
 import SourcesTab from "@/features/school/components/admin/tabs/SourcesTab";
 import ReportsTab from "@/features/school/components/admin/tabs/ReportsTab";
 import MeetupsTab from "@/features/school/components/admin/tabs/MeetupsTab";
+import SemesterReportTab from "@/features/school/components/admin/tabs/SemesterReportTab";
 import { useSchool } from "@/features/school/components/SchoolContext";
 
 export default function SchoolAdminPage() {
@@ -496,6 +497,8 @@ export default function SchoolAdminPage() {
             downloadReport={downloadReport}
           />
         )}
+
+        {activeTab === "semester-report" && <SemesterReportTab />}
       </div>
     </div>
   );

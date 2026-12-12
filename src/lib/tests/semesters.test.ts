@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   defaultTerms,
   findSemester,
+  formatDay,
+  formatSemesterRange,
   isInSemester,
   listSemesters,
   nextSemester,
@@ -228,5 +230,24 @@ describe("a school with its own dates", () => {
   it("navigates by the list, not the calendar", () => {
     expect(nextSemester(custom, "fall-2026")?.id).toBe("spring-2027");
     expect(previousSemester(custom, "fall-2026")).toBeNull();
+  });
+});
+
+describe("formatSemesterRange", () => {
+  it("shows the first and last day counted, in Austin time", () => {
+    const fall = findSemester(terms2026, "fall-2026")!;
+    expect(formatSemesterRange(fall)).toBe("Aug 1, 2026 to Dec 31, 2026");
+  });
+
+  it("shows a range that crosses a year", () => {
+    const spring = findSemester(terms2026, "spring-2027")!;
+    expect(formatSemesterRange(spring)).toBe("Jan 1, 2027 to May 31, 2027");
+  });
+});
+
+describe("formatDay", () => {
+  it("reads the day in Austin, not UTC", () => {
+    // 3am UTC on Dec 13 is still the evening of Dec 12 in Austin.
+    expect(formatDay("2026-12-13T03:00:00Z")).toBe("Dec 12, 2026");
   });
 });
