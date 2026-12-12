@@ -498,7 +498,9 @@ export default function SchoolAdminPage() {
           />
         )}
 
-        {activeTab === "semester-report" && <SemesterReportTab />}
+        {activeTab === "semester-report" && (
+          <SemesterReportTab onViewRoster={() => selectTab("roster")} />
+        )}
       </div>
     </div>
   );

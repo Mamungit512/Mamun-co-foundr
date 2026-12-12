@@ -12,6 +12,7 @@
 import { formatCount, isSmallCount } from "@/lib/smallCount";
 import { STORY_COPY, type CopyContext } from "./semesterStoryCopy";
 import { UNSPECIFIED_COLLEGE, type SemesterReport } from "./semesterMath";
+import { acceptancePercent, spotsToShow } from "./reportRules";
 
 export type StoryOptions = {
   /** The school as it reads in a sentence, e.g. "UT". */
@@ -98,19 +99,10 @@ export function buildSemesterStory(
 
   // 3. Who met
   const mt = m.meetups;
-  // A rate over a few answers, or with a few on either side, gives the exact
-  // small count away (1 of 5 is 20%). Only state it when both sides are safe.
-  const answered = mt.confirmed + mt.declined;
-  const showRate =
-    mt.acceptanceRate !== null &&
-    !isSmallCount(answered) &&
-    !isSmallCount(mt.confirmed) &&
-    !isSmallCount(mt.declined);
-  // A spot named in a handful of meetups points at the students who used it.
-  const spots =
-    mt.proposed > 0 && !isSmallCount(mt.proposed)
-      ? report.topLocations.slice(0, MAX_NAMED).map((l) => l.name)
-      : [];
+  const rate = acceptancePercent(mt);
+  const spots = spotsToShow(mt, report.topLocations, MAX_NAMED).map(
+    (l) => l.name,
+  );
   const met = present([
     mt.proposed > 0
       ? mt.confirmed > 0
@@ -121,11 +113,8 @@ export function buildSemesterStory(
           })
         : C.met.proposedOnly({ ...ctx, proposed: formatCount(mt.proposed) })
       : null,
-    showRate
-      ? C.met.acceptance({
-          ...ctx,
-          percent: String(Math.round(mt.acceptanceRate! * 100)),
-        })
+    rate !== null
+      ? C.met.acceptance({ ...ctx, percent: String(rate) })
       : null,
     spots.length === 1
       ? C.met.spotsOne({ ...ctx, spot: spots[0] })

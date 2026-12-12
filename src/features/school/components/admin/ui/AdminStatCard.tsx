@@ -32,6 +32,9 @@ export function AdminBar({ value }: { value: number }) {
 type Props = {
   label: string;
   value: number;
+  // Shown as is, with no count-up, instead of the number. For a figure that
+  // must read "fewer than 5", or one that must be final the moment it prints.
+  valueText?: string;
   unit?: string;
   index?: number;
   // Draws attention with the org colour, e.g. a discrepancy worth noticing.
@@ -46,6 +49,7 @@ type Props = {
 export default function AdminStatCard({
   label,
   value,
+  valueText,
   unit,
   index = 0,
   highlight = false,
@@ -79,14 +83,27 @@ export default function AdminStatCard({
         {label}
       </p>
       <p className="mt-2 flex items-baseline gap-2">
-        <span
-          className="text-4xl font-semibold tracking-tight tabular-nums"
-          style={{ color: "var(--ui-text)" }}
-          aria-hidden="true"
-        >
-          {shown}
-        </span>
-        <span className="sr-only">{value}</span>
+        {valueText === undefined ? (
+          <>
+            <span
+              className="text-4xl font-semibold tracking-tight tabular-nums"
+              style={{ color: "var(--ui-text)" }}
+              aria-hidden="true"
+            >
+              {shown}
+            </span>
+            <span className="sr-only">{value}</span>
+          </>
+        ) : (
+          <span
+            className={`font-semibold tracking-tight tabular-nums ${
+              /[^\d,]/.test(valueText) ? "text-2xl" : "text-4xl"
+            }`}
+            style={{ color: "var(--ui-text)" }}
+          >
+            {valueText}
+          </span>
+        )}
         {unit && labelVariant === "plain" && (
           <span className="text-sm" style={{ color: "var(--ui-text-muted)" }}>
             {unit}

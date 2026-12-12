@@ -25,7 +25,12 @@ type State =
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export default function SemesterReportTab() {
+type Props = {
+  /** Opens the Roster, where individual student profiles are. */
+  onViewRoster?: () => void;
+};
+
+export default function SemesterReportTab({ onViewRoster }: Props) {
   const { session } = useSession();
   const { config, schoolName } = useSchool();
 
@@ -202,6 +207,7 @@ export default function SemesterReportTab() {
           story={story}
           logoUrl={logoUrl}
           logoAlt={logoAlt}
+          onViewRoster={onViewRoster}
         />
       )}
     </div>
