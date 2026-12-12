@@ -15,6 +15,7 @@ const terms = defaultTerms(new Date("2026-01-10T12:00:00Z"), NOW);
 const fall = findSemester(terms, "fall-2026")!;
 const summer = findSemester(terms, "summer-2026")!;
 const spring = findSemester(terms, "spring-2026")!;
+const nextTerm = findSemester(terms, "spring-2027")!;
 
 const inputs: SemesterInputs = {
   students: [
@@ -204,7 +205,7 @@ describe("a semester with nothing in it", () => {
       messages: [],
       meetups: [],
     };
-    const report = buildSemesterReport(empty, fall, null, NOW);
+    const report = buildSemesterReport(empty, fall, null, null, NOW);
     expect(report.hasData).toBe(false);
     expect(report.schools).toEqual([]);
     expect(report.topLocations).toEqual([]);
@@ -213,15 +214,24 @@ describe("a semester with nothing in it", () => {
 });
 
 describe("buildSemesterReport", () => {
-  const report = buildSemesterReport(inputs, fall, summer, NOW);
+  const report = buildSemesterReport(inputs, fall, summer, nextTerm, NOW);
 
   it("describes the semester and whether it is still running", () => {
     expect(report.semester.id).toBe("fall-2026");
     expect(report.hasData).toBe(true);
     expect(report.inProgress).toBe(true);
     expect(report.generatedAt).toBe(NOW.toISOString());
-    const done = buildSemesterReport(inputs, summer, spring, NOW);
+    const done = buildSemesterReport(inputs, summer, spring, fall, NOW);
     expect(done.inProgress).toBe(false);
+  });
+
+  it("names the next semester, or none when the school has no later term", () => {
+    expect(report.next).toEqual({
+      id: "spring-2027",
+      label: "Spring 2027",
+      startsAt: "2027-01-01T06:00:00.000Z",
+    });
+    expect(buildSemesterReport(inputs, fall, summer, null, NOW).next).toBeNull();
   });
 
   it("includes last semester's numbers when they exist", () => {
@@ -230,12 +240,12 @@ describe("buildSemesterReport", () => {
   });
 
   it("leaves out last semester when it had no data", () => {
-    const r = buildSemesterReport(inputs, summer, spring, NOW);
+    const r = buildSemesterReport(inputs, summer, spring, fall, NOW);
     expect(r.previous).toBeNull();
   });
 
   it("leaves out last semester for a school's first term", () => {
-    expect(buildSemesterReport(inputs, fall, null, NOW).previous).toBeNull();
+    expect(buildSemesterReport(inputs, fall, null, null, NOW).previous).toBeNull();
   });
 
   it("builds the funnel as distinct students per step", () => {

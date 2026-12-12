@@ -78,6 +78,8 @@ export type SemesterReport = {
   metrics: SemesterMetrics;
   /** The term before this one. Null when there is none or it has no data. */
   previous: { id: string; label: string; metrics: SemesterMetrics } | null;
+  /** The term after this one, for "what's next". Null when the school has none listed. */
+  next: { id: string; label: string; startsAt: string } | null;
   /**
    * Distinct students at each step, counting activity inside the semester.
    * A returning student can be active without having signed up this semester,
@@ -283,6 +285,7 @@ export function buildSemesterReport(
   inputs: SemesterInputs,
   semester: Semester,
   previousTerm: Semester | null,
+  nextTerm: Semester | null,
   now: Date = new Date(),
 ): SemesterReport {
   const { metrics, funnel, windowMeetups } = computeWindow(inputs, semester);
@@ -340,6 +343,9 @@ export function buildSemesterReport(
     hasData: hasActivity(metrics),
     metrics,
     previous,
+    next: nextTerm
+      ? { id: nextTerm.id, label: nextTerm.label, startsAt: nextTerm.startsAt }
+      : null,
     funnel,
     schools,
     technical,

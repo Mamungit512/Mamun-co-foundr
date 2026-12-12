@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import {
   listSemesters,
+  nextSemester,
   previousSemester,
   type Semester,
 } from "@/lib/semesters";
@@ -188,6 +189,7 @@ export async function getSemesterReport(
     inputs,
     semester,
     previousSemester(terms, semester.id),
+    nextSemester(terms, semester.id),
     now,
   );
 }
