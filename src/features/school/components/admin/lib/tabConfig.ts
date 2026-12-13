@@ -61,7 +61,7 @@ export const ADMIN_TABS: AdminTabConfig[] = [
     id: "semester-report",
     label: "Semester report",
     title: "The whole semester, on one page",
-    subtitle: "Pick a semester and tap the logo. Ready to save as PDF and forward.",
+    subtitle: "Pick a semester and tap the button. Ready to save as PDF and forward.",
   },
 ];
 

@@ -188,8 +188,6 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
           </p>
         ) : (
           <GenerateButton
-            logoUrl={logoUrl}
-            logoAlt={logoAlt}
             semesterLabel={selected?.label ?? "semester"}
             busy={busy}
             message={PROGRESS_MESSAGES[progressIndex(elapsed)]}
@@ -205,7 +203,7 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
             role="alert"
             style={{ color: "var(--ui-text-muted)" }}
           >
-            Something went wrong building the report. Tap the logo to try
+            Something went wrong building the report. Tap the button to try
             again.
           </p>
         )}

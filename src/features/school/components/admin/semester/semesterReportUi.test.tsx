@@ -6,8 +6,6 @@ import GenerateButton from "./GenerateButton";
 import ReportView from "./ReportView";
 
 const buttonProps = {
-  logoUrl: "/orgs/ut/logo.svg",
-  logoAlt: "University of Texas",
   semesterLabel: "Fall 2026",
   busy: false,
   message: "Counting signups…",
@@ -26,10 +24,12 @@ describe("GenerateButton", () => {
     expect(html).not.toContain("animate-spin");
   });
 
-  it("shows the school's logo, with a text alternative", () => {
+  it("shows a PDF icon, not the school's logo", () => {
     const html = button();
-    expect(html).toContain("logo.svg");
-    expect(html).toContain('alt="University of Texas"');
+    expect(html).toContain("<svg");
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("logo.svg");
   });
 
   it("spins and shows the progress message while building", () => {
