@@ -42,7 +42,9 @@ export async function ogImage(title: string) {
           justifyContent: "space-between",
           background: INK,
           padding: "72px 80px",
-          fontFamily: font ? "Instrument Sans" : undefined,
+          // Spread, don't set to undefined: satori throws on an undefined
+          // fontFamily, which breaks the build whenever the font fetch fails.
+          ...(font ? { fontFamily: "Instrument Sans" } : {}),
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
