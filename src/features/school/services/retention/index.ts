@@ -60,7 +60,7 @@ export type GhostRow = {
   has_main_site_profile: boolean;
 };
 
-async function selectAll<T>(
+export async function selectAll<T>(
   run: (
     from: number,
     to: number,
@@ -165,13 +165,13 @@ async function load(orgId: string): Promise<Loaded> {
   };
 }
 
-async function loadConnections(
+// A connection is a two-person conversation where both have completed
+// profiles. The one definition, shared by the Overview and the semester report.
+async function loadPairConversations(
   db: Db,
   completedIds: Set<string>,
-  reconciledIds: Set<string>,
-): Promise<ConnectionCounts> {
-  const empty = { connections: 0, students_connected: 0, messages: 0 };
-  if (completedIds.size === 0) return empty;
+): Promise<[string, string[]][]> {
+  if (completedIds.size === 0) return [];
 
   const candidates = new Set<string>();
   const ids = [...completedIds];
@@ -199,11 +199,27 @@ async function loadConnections(
     }
   }
 
-  // A connection is a two-person conversation where both have completed profiles.
-  const pairConvs = [...participants.entries()].filter(
+  return [...participants.entries()].filter(
     ([, users]) =>
       users.length === 2 && users.every((u) => completedIds.has(u)),
   );
+}
+
+export function getPairConversations(
+  completedIds: Set<string>,
+): Promise<[string, string[]][]> {
+  return loadPairConversations(supabase(), completedIds);
+}
+
+async function loadConnections(
+  db: Db,
+  completedIds: Set<string>,
+  reconciledIds: Set<string>,
+): Promise<ConnectionCounts> {
+  const empty = { connections: 0, students_connected: 0, messages: 0 };
+  if (completedIds.size === 0) return empty;
+
+  const pairConvs = await loadPairConversations(db, completedIds);
 
   const withMessages = new Set<string>();
   let messages = 0;
@@ -260,6 +276,14 @@ async function loadMatches(
   );
 
   return matchCounts(links, intents, completedIds, reconciledIds);
+}
+
+// Student accounts and completed profiles, the shared starting point for
+// every report that counts people. Staff accounts are kept out of `students`.
+export async function getRetentionBase(orgId: string) {
+  const { accounts, completed } = await load(orgId);
+  const split = splitAccounts(accounts, completed);
+  return { students: split.students, completed: split.completed };
 }
 
 export async function getOverview(orgId: string): Promise<RetentionOverview> {

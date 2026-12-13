@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ADMIN_TABS, parseAdminTab } from "./tabConfig";
+import { ADMIN_TABS, parseAdminTab, parseReportsView } from "./tabConfig";
 
 describe("parseAdminTab", () => {
   it("defaults to overview when no tab is given", () => {
@@ -55,5 +55,45 @@ describe("meetups tab (per-school feature)", () => {
     const meetups = ADMIN_TABS.find((t) => t.id === "meetups");
     expect(meetups?.feature).toBe("meetups");
     expect(meetups?.hidden).toBeUndefined();
+  });
+});
+
+describe("reports tab", () => {
+  it("is reachable for every school, whatever its feature switches", () => {
+    expect(parseAdminTab("reports")).toBe("reports");
+    expect(parseAdminTab("reports", { meetups: false })).toBe("reports");
+    expect(parseAdminTab("reports", { meetups: true })).toBe("reports");
+  });
+
+  it("is not gated or hidden", () => {
+    const tab = ADMIN_TABS.find((t) => t.id === "reports");
+    expect(tab?.feature).toBeUndefined();
+    expect(tab?.hidden).toBeUndefined();
+  });
+
+  it("is the only reports tab, with the semester report folded in", () => {
+    expect(ADMIN_TABS.filter((t) => /report/i.test(t.id))).toHaveLength(1);
+  });
+
+  it("sends the retired semester-report link to reports", () => {
+    expect(parseAdminTab("semester-report")).toBe("reports");
+    expect(parseAdminTab("semester-report", { meetups: true })).toBe("reports");
+  });
+
+  it("does not treat inherited object keys as retired tabs", () => {
+    expect(parseAdminTab("constructor")).toBe("overview");
+    expect(parseAdminTab("toString")).toBe("overview");
+  });
+});
+
+describe("parseReportsView", () => {
+  it("opens the semester report by default", () => {
+    expect(parseReportsView(null)).toBe("semester");
+    expect(parseReportsView("")).toBe("semester");
+    expect(parseReportsView("nope")).toBe("semester");
+  });
+
+  it("reaches the CSV exports", () => {
+    expect(parseReportsView("exports")).toBe("exports");
   });
 });

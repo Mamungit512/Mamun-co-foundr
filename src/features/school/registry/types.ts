@@ -4,8 +4,15 @@ export type OrgBranding = {
   backgroundColor: string;
   textColor: string;
   logoUrl: string;
+  /**
+   * Logo for the semester report's button and header. A square or round mark
+   * reads best. Default: logoUrl.
+   */
+  reportLogoUrl?: string;
   faviconUrl?: string;
   wordmark?: string;
+  /** How the school reads inside a sentence ("UT"). Default: wordmark. */
+  shortName?: string;
 };
 
 export type OrgLanding = {
@@ -63,10 +70,16 @@ export type OrgSeo = {
   ogImageUrl?: string;
 };
 
+export type OrgSemesterReport = {
+  /** What is coming next, shown under "What's next", e.g. ["Workspace Collaboration", "faculty check-ins"]. */
+  roadmap: string[];
+};
+
 export type OrgConfig = {
   branding: OrgBranding;
   landing: OrgLanding;
   seo?: OrgSeo;
+  semesterReport?: OrgSemesterReport;
   limits: OrgLimits;
   onboarding: OrgOnboarding;
   privacyPolicy?: OrgPrivacyPolicyMeta;
