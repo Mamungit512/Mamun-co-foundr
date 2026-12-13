@@ -12,6 +12,7 @@ import {
   getAdminTabConfig,
   isTabVisible,
   parseAdminTab,
+  parseReportsView,
   type AdminTab,
 } from "@/features/school/components/admin/lib/tabConfig";
 import {
@@ -34,7 +35,6 @@ import ConnectionsTab, {
 import SourcesTab from "@/features/school/components/admin/tabs/SourcesTab";
 import ReportsTab from "@/features/school/components/admin/tabs/ReportsTab";
 import MeetupsTab from "@/features/school/components/admin/tabs/MeetupsTab";
-import SemesterReportTab from "@/features/school/components/admin/tabs/SemesterReportTab";
 import SemesterReportBanner from "@/features/school/components/admin/semester/SemesterReportBanner";
 import { useSchool } from "@/features/school/components/SchoolContext";
 
@@ -51,9 +51,12 @@ export default function SchoolAdminPage() {
   // address bar always names the tab on screen.
   useEffect(() => {
     if (tabParam !== null && tabParam !== activeTab) {
-      router.replace(`?tab=${activeTab}`, { scroll: false });
+      // Keep the rest of the link, such as ?semester=, when only the tab changes.
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("tab", activeTab);
+      router.replace(`?${params.toString()}`, { scroll: false });
     }
-  }, [tabParam, activeTab, router]);
+  }, [tabParam, activeTab, router, searchParams]);
 
   const selectTab = (tab: AdminTab) => {
     if (tab !== activeTab) router.push(`?tab=${tab}`, { scroll: false });
@@ -423,7 +426,9 @@ export default function SchoolAdminPage() {
     ) : null;
 
   // The semester report is printed on its own, without the admin around it.
-  const printingReport = activeTab === "semester-report";
+  const printingReport =
+    activeTab === "reports" &&
+    parseReportsView(searchParams.get("view")) === "semester";
 
   return (
     <div
@@ -436,7 +441,7 @@ export default function SchoolAdminPage() {
           orgId={orgId}
           onOpen={(semesterId) =>
             router.push(
-              `?tab=semester-report&semester=${encodeURIComponent(semesterId)}`,
+              `?tab=reports&semester=${encodeURIComponent(semesterId)}`,
               { scroll: false },
             )
           }
@@ -517,11 +522,8 @@ export default function SchoolAdminPage() {
           <ReportsTab
             downloadingReport={downloadingReport}
             downloadReport={downloadReport}
+            onViewRoster={() => selectTab("roster")}
           />
-        )}
-
-        {activeTab === "semester-report" && (
-          <SemesterReportTab onViewRoster={() => selectTab("roster")} />
         )}
       </div>
     </div>

@@ -4,8 +4,7 @@ export type AdminTab =
   | "connections"
   | "meetups"
   | "sources"
-  | "reports"
-  | "semester-report";
+  | "reports";
 
 // Per-school rollout switches, resolved on the server (see useSchool().features).
 export type AdminFeatures = { meetups: boolean };
@@ -55,20 +54,26 @@ export const ADMIN_TABS: AdminTabConfig[] = [
     id: "reports",
     label: "Reports",
     title: "Reports",
-    subtitle: "CSV snapshots, generated on demand.",
-  },
-  {
-    id: "semester-report",
-    label: "Semester report",
-    title: "The whole semester, on one page",
-    subtitle: "Pick a semester and tap the button. Ready to save as PDF and forward.",
+    subtitle: "The semester report, plus CSV snapshots on demand.",
   },
 ];
 
+// Reports holds two views: the one-page semester report and the CSV exports.
+export type ReportsView = "semester" | "exports";
+export const DEFAULT_REPORTS_VIEW: ReportsView = "semester";
+
+export function parseReportsView(value: string | null): ReportsView {
+  return value === "exports" ? "exports" : DEFAULT_REPORTS_VIEW;
+}
+
+// Tabs that were folded into another. Old links and bookmarks still land on
+// the right page.
+const RETIRED_TABS: Record<string, AdminTab> = {
+  "semester-report": "reports",
+};
+
 export const DEFAULT_ADMIN_TAB: AdminTab = "overview";
 
-// Maps a raw ?tab= value to a reachable tab. Anything unknown or hidden,
-// including the retired "analytics", lands on Overview.
 export function isTabAvailable(
   tab: AdminTabConfig,
   features: AdminFeatures = NO_FEATURES,
@@ -76,12 +81,19 @@ export function isTabAvailable(
   return !tab.hidden && (!tab.feature || features[tab.feature]);
 }
 
+// Maps a raw ?tab= value to a reachable tab. Anything unknown or hidden,
+// including the retired "analytics", lands on Overview. The retired
+// "semester-report" lands on Reports.
 export function parseAdminTab(
   value: string | null,
   features: AdminFeatures = NO_FEATURES,
 ): AdminTab {
+  const id =
+    value !== null && Object.hasOwn(RETIRED_TABS, value)
+      ? RETIRED_TABS[value]
+      : value;
   const tab = ADMIN_TABS.find(
-    (t) => t.id === value && isTabAvailable(t, features),
+    (t) => t.id === id && isTabAvailable(t, features),
   );
   return tab ? tab.id : DEFAULT_ADMIN_TAB;
 }

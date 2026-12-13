@@ -12,7 +12,7 @@ const buttonProps = {
   hasReport: false,
   onClick: () => {},
 };
-const button = (over: Partial<typeof buttonProps> & { disabled?: boolean } = {}) =>
+const button = (over: Partial<typeof buttonProps> & { disabled?: boolean; compact?: boolean } = {}) =>
   renderToStaticMarkup(<GenerateButton {...buttonProps} {...over} />);
 
 describe("GenerateButton", () => {
@@ -30,6 +30,21 @@ describe("GenerateButton", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("<img");
     expect(html).not.toContain("logo.svg");
+  });
+
+  it("shrinks beside its label once a report is on screen", () => {
+    const html = button({ hasReport: true, compact: true });
+    expect(html).toContain("h-12 w-12");
+    expect(html).not.toContain("h-36");
+    expect(html).toContain("Generate again");
+    expect(html).toContain('aria-label="Rebuild the Fall 2026 report"');
+    expect(html).not.toContain("<h2");
+  });
+
+  it("shows the progress message in the compact button too", () => {
+    const html = button({ hasReport: true, compact: true, busy: true, message: "Matching up pairs…" });
+    expect(html).toContain("Matching up pairs…");
+    expect(html).toContain("motion-safe:animate-spin");
   });
 
   it("spins and shows the progress message while building", () => {

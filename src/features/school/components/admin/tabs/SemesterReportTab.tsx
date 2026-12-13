@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@clerk/nextjs";
-import { FaFilePdf } from "react-icons/fa";
+import { FaChevronDown, FaFilePdf } from "react-icons/fa";
 import type { Semester } from "@/lib/semesters";
 import { createRequestGate } from "@/lib/requestGate";
 import { printWithTitle } from "@/lib/printWithTitle";
@@ -33,9 +33,11 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 type Props = {
   /** Opens the Roster, where individual student profiles are. */
   onViewRoster?: () => void;
+  /** Goes to the CSV exports. */
+  onOpenExports?: () => void;
 };
 
-export default function SemesterReportTab({ onViewRoster }: Props) {
+export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props) {
   const { session } = useSession();
   const { config, schoolName } = useSchool();
   // A link (such as the report banner) can ask for a particular semester.
@@ -144,58 +146,80 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
   return (
     <div className="space-y-6">
       <div
-        className="rounded-2xl border p-6 sm:p-8 print:hidden"
+        className={`rounded-2xl border print:hidden ${
+          report ? "p-4 sm:px-6" : "p-6 sm:p-8"
+        }`}
         style={{
           borderColor: "var(--ui-border)",
           backgroundColor: "var(--ui-bg)",
         }}
       >
-        <div className="mb-6 flex items-center justify-center gap-3">
-          <label
-            htmlFor="semester-select"
-            className="text-sm"
-            style={{ color: "var(--ui-text-muted)" }}
+        <div
+          className={
+            report
+              ? "flex flex-wrap items-center justify-between gap-4"
+              : undefined
+          }
+        >
+          <div
+            className={`flex items-center gap-3 ${
+              report ? "" : "mb-6 justify-center"
+            }`}
           >
-            Semester
-          </label>
-          <select
-            id="semester-select"
-            value={semesterId}
-            onChange={(e) => selectSemester(e.target.value)}
-            disabled={busy || !semesters?.length}
-            className="rounded-lg border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)] disabled:cursor-not-allowed disabled:opacity-50"
-            style={{
-              borderColor: "var(--ui-border-strong)",
-              backgroundColor: "var(--ui-bg)",
-              color: "var(--ui-text)",
-            }}
-          >
-            {(semesters ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
+            <label
+              htmlFor="semester-select"
+              className="text-sm"
+              style={{ color: "var(--ui-text-muted)" }}
+            >
+              Semester
+            </label>
+            <div className="relative">
+              <select
+                id="semester-select"
+                value={semesterId}
+                onChange={(e) => selectSemester(e.target.value)}
+                disabled={busy || !semesters?.length}
+                className="min-w-40 cursor-pointer appearance-none rounded-lg border py-2 pr-10 pl-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                style={{
+                  borderColor: "var(--ui-border-strong)",
+                  backgroundColor: "var(--ui-bg)",
+                  color: "var(--ui-text)",
+                }}
+              >
+                {(semesters ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <FaChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-3.5 h-3 w-3 -translate-y-1/2"
+                style={{ color: "var(--ui-text-muted)" }}
+              />
+            </div>
+          </div>
 
-        {semestersError ? (
-          <p
-            className="text-center text-sm"
-            role="alert"
-            style={{ color: "var(--ui-text-muted)" }}
-          >
-            Could not load the semesters. Refresh the page to try again.
-          </p>
-        ) : (
-          <GenerateButton
-            semesterLabel={selected?.label ?? "semester"}
-            busy={busy}
-            message={PROGRESS_MESSAGES[progressIndex(elapsed)]}
-            hasReport={report !== null}
-            disabled={!selected}
-            onClick={generate}
-          />
-        )}
+          {semestersError ? (
+            <p
+              className="text-center text-sm"
+              role="alert"
+              style={{ color: "var(--ui-text-muted)" }}
+            >
+              Could not load the semesters. Refresh the page to try again.
+            </p>
+          ) : (
+            <GenerateButton
+              semesterLabel={selected?.label ?? "semester"}
+              busy={busy}
+              message={PROGRESS_MESSAGES[progressIndex(elapsed)]}
+              hasReport={report !== null}
+              compact={report !== null}
+              disabled={!selected}
+              onClick={generate}
+            />
+          )}
+        </div>
 
         {state.phase === "error" && (
           <p
@@ -214,6 +238,21 @@ export default function SemesterReportTab({ onViewRoster }: Props) {
           <p className="text-sm" style={{ color: "var(--ui-text-muted)" }}>
             To forward it, choose Save as PDF as the destination in the print
             window.
+            {onOpenExports && (
+              <>
+                {" "}
+                Need the raw data?{" "}
+                <button
+                  type="button"
+                  onClick={onOpenExports}
+                  className="cursor-pointer font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)]"
+                  style={{ color: "var(--org-primary)" }}
+                >
+                  Open the CSV exports
+                </button>
+                .
+              </>
+            )}
           </p>
           <AdminPrimaryButton
             onClick={() =>

@@ -18,10 +18,14 @@ describe("AdminTabs", () => {
     expect(render({ meetups: true })).toContain("Meetups");
   });
 
+  it("has no separate Semester report tab, it lives under Reports", () => {
+    expect(render()).not.toContain("Semester report");
+  });
+
   it("always shows the other tabs", () => {
     for (const features of [undefined, { meetups: false }, { meetups: true }]) {
       const html = render(features);
-      for (const label of ["Overview", "Roster", "Connections", "Sources", "Reports", "Semester report"]) {
+      for (const label of ["Overview", "Roster", "Connections", "Sources", "Reports"]) {
         expect(html).toContain(label);
       }
     }

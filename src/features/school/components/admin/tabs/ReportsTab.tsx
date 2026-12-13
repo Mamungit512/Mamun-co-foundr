@@ -1,126 +1,99 @@
 "use client";
 
-import { FaDownload, FaSync, FaUsers, FaHeart } from "react-icons/fa";
-import { AdminPrimaryButton } from "../ui/AdminPageHeader";
-import { staggerStyle } from "../ui/AdminStatCard";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { parseReportsView, type ReportsView } from "../lib/tabConfig";
+import CsvExports from "./CsvExports";
+import SemesterReportTab from "./SemesterReportTab";
+
+const VIEWS: { id: ReportsView; label: string }[] = [
+  { id: "semester", label: "Semester report" },
+  { id: "exports", label: "CSV exports" },
+];
+
+type SwitchProps = {
+  view: ReportsView;
+  onSelect: (view: ReportsView) => void;
+};
+
+// Two views on one tab. Always on screen, so the exports are never buried
+// under a long report. Left out of the printed report.
+export function ReportsViewSwitch({ view, onSelect }: SwitchProps) {
+  return (
+    <div
+      role="group"
+      aria-label="Report type"
+      className="inline-flex gap-1 rounded-lg border p-1 print:hidden"
+      style={{
+        borderColor: "var(--ui-border)",
+        backgroundColor: "var(--ui-surface)",
+      }}
+    >
+      {VIEWS.map(({ id, label }) => {
+        const active = id === view;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onSelect(id)}
+            className={`cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)] ${
+              active ? "shadow-sm" : "hover:opacity-80"
+            }`}
+            style={{
+              backgroundColor: active ? "var(--ui-bg)" : "transparent",
+              color: active ? "var(--ui-text)" : "var(--ui-text-muted)",
+            }}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 type Props = {
   downloadingReport: string | null;
   downloadReport: (path: string) => void;
+  /** Opens the Roster, where individual student profiles are. */
+  onViewRoster?: () => void;
 };
 
 export default function ReportsTab({
   downloadingReport,
   downloadReport,
+  onViewRoster,
 }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const view = parseReportsView(searchParams.get("view"));
+
+  const selectView = (next: ReportsView) => {
+    if (next === view) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "reports");
+    // The semester view is the default, so it needs no param.
+    if (next === "exports") params.set("view", "exports");
+    else params.delete("view");
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
   return (
-    <div className="space-y-5">
-      <p className="text-sm" style={{ color: "var(--ui-text-muted)" }}>
-        Generate CSV snapshots of the current cohort and matching outcomes on
-        demand. Each export reflects live data at the moment you download it.
-      </p>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {/* Active cohort report */}
-        <div
-          className="admin-enter flex flex-col rounded-xl border border-[color:var(--ui-border)] p-5 transition-colors duration-200 hover:border-[color:var(--org-primary)]"
-          style={{
-            ...staggerStyle(0),
-            backgroundColor: "var(--ui-surface)",
-          }}
-        >
-          <div
-            className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg"
-            style={{ backgroundColor: "var(--ui-surface-active)" }}
-          >
-            <FaUsers
-              className="h-4 w-4"
-              style={{ color: "var(--ui-text-muted)" }}
-            />
-          </div>
-          <h3
-            className="text-base font-semibold"
-            style={{ color: "var(--ui-text)" }}
-          >
-            Active cohort report
-          </h3>
-          <p className="mt-1 text-sm" style={{ color: "var(--ui-text-muted)" }}>
-            Full snapshot of the current cohort. Includes:
-          </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {[
-              "School",
-              "Founder archetype",
-              "Graduation year",
-              "Industry / Interest",
-              "Student or Alumni",
-            ].map((chip) => (
-              <span
-                key={chip}
-                className="rounded-md px-2 py-1 text-xs font-medium"
-                style={{
-                  backgroundColor: "var(--ui-surface-active)",
-                  color: "var(--ui-text-muted)",
-                }}
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-          <AdminPrimaryButton
-            onClick={() => downloadReport("/api/school/reports/cohort")}
-            disabled={downloadingReport !== null}
-            className="mt-4 w-fit"
-          >
-            {downloadingReport === "/api/school/reports/cohort" ? (
-              <FaSync className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FaDownload className="h-3.5 w-3.5" />
-            )}
-            Export CSV
-          </AdminPrimaryButton>
-        </div>
-
-        {/* We Match outcomes */}
-        <div
-          className="admin-enter flex flex-col rounded-xl border border-[color:var(--ui-border)] p-5 transition-colors duration-200 hover:border-[color:var(--org-primary)]"
-          style={{
-            ...staggerStyle(1),
-            backgroundColor: "var(--ui-surface)",
-          }}
-        >
-          <div
-            className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg"
-            style={{ backgroundColor: "var(--ui-surface-active)" }}
-          >
-            <FaHeart
-              className="h-4 w-4"
-              style={{ color: "var(--ui-text-muted)" }}
-            />
-          </div>
-          <h3
-            className="text-base font-semibold"
-            style={{ color: "var(--ui-text)" }}
-          >
-            We Match outcomes
-          </h3>
-          <p className="mt-1 text-sm" style={{ color: "var(--ui-text-muted)" }}>
-            One-sided interest rate and mutual match rate. Core proof point.
-          </p>
-          <AdminPrimaryButton
-            onClick={() => downloadReport("/api/school/reports/match-outcomes")}
-            disabled={downloadingReport !== null}
-            className="mt-auto w-fit"
-          >
-            {downloadingReport === "/api/school/reports/match-outcomes" ? (
-              <FaSync className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FaDownload className="h-3.5 w-3.5" />
-            )}
-            Export CSV
-          </AdminPrimaryButton>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <ReportsViewSwitch view={view} onSelect={selectView} />
+      {view === "exports" ? (
+        <CsvExports
+          downloadingReport={downloadingReport}
+          downloadReport={downloadReport}
+          onOpenSemesterReport={() => selectView("semester")}
+        />
+      ) : (
+        <SemesterReportTab
+          onViewRoster={onViewRoster}
+          onOpenExports={() => selectView("exports")}
+        />
+      )}
     </div>
   );
 }
