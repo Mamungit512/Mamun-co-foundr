@@ -45,7 +45,7 @@ export default function GenerateButton({
         disabled={disabled || busy}
         aria-label={action}
         aria-busy={busy}
-        className={`group relative shrink-0 cursor-pointer rounded-full transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:scale-100 focus-visible:outline-2 focus-visible:outline-[color:var(--org-primary)] ${
+        className={`group relative shrink-0 cursor-pointer touch-manipulation rounded-full transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:scale-100 focus-visible:outline-2 focus-visible:outline-[color:var(--org-primary)] ${
           compact
             ? "h-12 w-12 focus-visible:outline-offset-2"
             : "h-36 w-36 focus-visible:outline-offset-4"

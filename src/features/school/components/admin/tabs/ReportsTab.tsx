@@ -36,13 +36,12 @@ export function ReportsViewSwitch({ view, onSelect }: SwitchProps) {
             type="button"
             aria-pressed={active}
             onClick={() => onSelect(id)}
-            className={`cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)] ${
-              active ? "shadow-sm" : "hover:opacity-80"
+            className={`cursor-pointer touch-manipulation rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)] ${
+              active
+                ? "text-[color:var(--ui-text)] shadow-sm"
+                : "text-[color:var(--ui-text-muted)] hover:text-[color:var(--ui-text)]"
             }`}
-            style={{
-              backgroundColor: active ? "var(--ui-bg)" : "transparent",
-              color: active ? "var(--ui-text)" : "var(--ui-text-muted)",
-            }}
+            style={{ backgroundColor: active ? "var(--ui-bg)" : "transparent" }}
           >
             {label}
           </button>

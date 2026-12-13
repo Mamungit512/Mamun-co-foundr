@@ -176,6 +176,8 @@ export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props
             <div className="relative">
               <select
                 id="semester-select"
+                name="semester"
+                autoComplete="off"
                 value={semesterId}
                 onChange={(e) => selectSemester(e.target.value)}
                 disabled={busy || !semesters?.length}
@@ -234,35 +236,28 @@ export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props
       </div>
 
       {report && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
-          <p className="text-sm" style={{ color: "var(--ui-text-muted)" }}>
-            To forward it, choose Save as PDF as the destination in the print
-            window.
-            {onOpenExports && (
-              <>
-                {" "}
-                Need the raw data?{" "}
-                <button
-                  type="button"
-                  onClick={onOpenExports}
-                  className="cursor-pointer font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)]"
-                  style={{ color: "var(--org-primary)" }}
-                >
-                  Open the CSV exports
-                </button>
-                .
-              </>
-            )}
-          </p>
-          <AdminPrimaryButton
-            onClick={() =>
-              printWithTitle(story?.title ?? report.semester.label)
-            }
-          >
-            <FaFilePdf className="h-3.5 w-3.5" />
-            Save as PDF
-          </AdminPrimaryButton>
-        </div>
+        <p
+          className="text-sm print:hidden"
+          style={{ color: "var(--ui-text-muted)" }}
+        >
+          To forward it, choose Save as PDF as the destination in the print
+          window.
+          {onOpenExports && (
+            <>
+              {" "}
+              Need the raw data?{" "}
+              <button
+                type="button"
+                onClick={onOpenExports}
+                className="cursor-pointer touch-manipulation font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)]"
+                style={{ color: "var(--org-primary)" }}
+              >
+                Open the CSV exports
+              </button>
+              .
+            </>
+          )}
+        </p>
       )}
 
       {report && (
@@ -272,6 +267,16 @@ export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props
           logoUrl={logoUrl}
           logoAlt={logoAlt}
           onViewRoster={onViewRoster}
+          actions={
+            <AdminPrimaryButton
+              onClick={() =>
+                printWithTitle(story?.title ?? report.semester.label)
+              }
+            >
+              <FaFilePdf aria-hidden="true" className="h-3.5 w-3.5" />
+              Save as PDF
+            </AdminPrimaryButton>
+          }
         />
       )}
     </div>

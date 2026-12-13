@@ -28,7 +28,7 @@ export default function CsvExports({
             <button
               type="button"
               onClick={onOpenSemesterReport}
-              className="cursor-pointer font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)]"
+              className="cursor-pointer touch-manipulation font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)]"
               style={{ color: "var(--org-primary)" }}
             >
               Open the semester report

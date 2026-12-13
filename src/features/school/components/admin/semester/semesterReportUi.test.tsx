@@ -130,6 +130,20 @@ describe("ReportView", () => {
     );
   });
 
+  it("puts the actions in the header, out of the printed page", () => {
+    const html = renderToStaticMarkup(
+      <ReportView
+        report={report()}
+        story={buildSemesterStory(report(), { orgName: "UT", roadmap: [] })}
+        logoUrl="/orgs/ut/logo.svg"
+        logoAlt="University of Texas"
+        actions={<button>Save as PDF</button>}
+      />,
+    );
+    expect(html).toMatch(/print:hidden[^>]*><button>Save as PDF<\/button>/);
+    expect(view(report())).not.toContain("Save as PDF");
+  });
+
   it("shows the story's paragraphs with the real numbers", () => {
     const html = view(report());
     expect(html).toContain("Who showed up");
