@@ -1,6 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import { isDuplicateLocationName } from "../locationRules";
-import type { AdminLocationDto, AdminMeetupRow } from "../adminTypes";
+import type {
+  AdminLocationDto,
+  AdminMeetupRow,
+  ReportMeetupRow,
+} from "../adminTypes";
 import { isUuid } from "./data";
 
 /**
@@ -160,4 +164,52 @@ export async function listMeetupsForAdmin(
     respondedAt: r.responded_at,
     location: { name: r.location.name, isActive: r.location.is_active },
   }));
+}
+
+type ReportRow = {
+  proposer_user_id: string;
+  recipient_user_id: string;
+  status: ReportMeetupRow["status"];
+  created_at: string;
+  responded_at: string | null;
+  location: { name: string } | { name: string }[] | null;
+};
+
+const REPORT_PAGE = 1000;
+
+/**
+ * Every meetup the school has, for the semester report's counts. Same rules as
+ * the activity table: explicit columns only, so the free-text message and the
+ * email-claim columns are never read. Pages through the whole table, because
+ * counts must not stop at a row limit.
+ */
+export async function listMeetupsForReport(orgId: string): Promise<ReportMeetupRow[]> {
+  const db = supabase();
+  const rows: ReportRow[] = [];
+  for (let from = 0; ; from += REPORT_PAGE) {
+    const { data, error } = await db
+      .from("meetups")
+      .select(
+        "proposer_user_id, recipient_user_id, status, created_at, responded_at, " +
+          "location:meetup_locations!meetups_location_same_org_fkey(name)",
+      )
+      .eq("organization_id", orgId)
+      .order("id")
+      .range(from, from + REPORT_PAGE - 1);
+    if (error) throw new Error("meetups lookup failed");
+    const page = (data ?? []) as unknown as ReportRow[];
+    rows.push(...page);
+    if (page.length < REPORT_PAGE) break;
+  }
+  return rows.map((r) => {
+    const location = Array.isArray(r.location) ? r.location[0] : r.location;
+    return {
+      proposerId: r.proposer_user_id,
+      recipientId: r.recipient_user_id,
+      status: r.status,
+      createdAt: r.created_at,
+      respondedAt: r.responded_at,
+      locationName: location?.name ?? "Unknown spot",
+    };
+  });
 }

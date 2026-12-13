@@ -12,6 +12,7 @@ import {
   getAdminTabConfig,
   isTabVisible,
   parseAdminTab,
+  parseReportsView,
   type AdminTab,
 } from "@/features/school/components/admin/lib/tabConfig";
 import {
@@ -34,6 +35,7 @@ import ConnectionsTab, {
 import SourcesTab from "@/features/school/components/admin/tabs/SourcesTab";
 import ReportsTab from "@/features/school/components/admin/tabs/ReportsTab";
 import MeetupsTab from "@/features/school/components/admin/tabs/MeetupsTab";
+import SemesterReportBanner from "@/features/school/components/admin/semester/SemesterReportBanner";
 import { useSchool } from "@/features/school/components/SchoolContext";
 
 export default function SchoolAdminPage() {
@@ -42,16 +44,19 @@ export default function SchoolAdminPage() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
   // The Meetups tab exists only for schools with meetups switched on.
-  const { features } = useSchool();
+  const { features, orgId } = useSchool();
   const activeTab = parseAdminTab(tabParam, features);
 
   // Normalise stale or unknown links (e.g. the retired ?tab=analytics) so the
   // address bar always names the tab on screen.
   useEffect(() => {
     if (tabParam !== null && tabParam !== activeTab) {
-      router.replace(`?tab=${activeTab}`, { scroll: false });
+      // Keep the rest of the link, such as ?semester=, when only the tab changes.
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("tab", activeTab);
+      router.replace(`?${params.toString()}`, { scroll: false });
     }
-  }, [tabParam, activeTab, router]);
+  }, [tabParam, activeTab, router, searchParams]);
 
   const selectTab = (tab: AdminTab) => {
     if (tab !== activeTab) router.push(`?tab=${tab}`, { scroll: false });
@@ -420,24 +425,47 @@ export default function SchoolAdminPage() {
       </AdminSecondaryButton>
     ) : null;
 
-  return (
-    <div className="admin-root mx-auto w-full max-w-6xl p-4 pt-8">
-      <AdminPageHeader
-        title={tabConfig.title}
-        subtitle={subtitle}
-        liveStatus={liveStatus}
-        actions={actions}
-      />
+  // The semester report is printed on its own, without the admin around it.
+  const printingReport =
+    activeTab === "reports" &&
+    parseReportsView(searchParams.get("view")) === "semester";
 
-      <AdminTabs
-        activeTab={activeTab}
-        onSelect={selectTab}
-        features={features}
-        counts={{
-          roster: activeStudents.length,
-          connections: overview?.connections.connections,
-        }}
-      />
+  return (
+    <div
+      className={`admin-root mx-auto w-full max-w-6xl p-4 pt-8 ${
+        printingReport ? "print:max-w-none print:p-0" : ""
+      }`}
+    >
+      {!printingReport && (
+        <SemesterReportBanner
+          orgId={orgId}
+          onOpen={(semesterId) =>
+            router.push(
+              `?tab=reports&semester=${encodeURIComponent(semesterId)}`,
+              { scroll: false },
+            )
+          }
+        />
+      )}
+
+      <div className={printingReport ? "print:hidden" : undefined}>
+        <AdminPageHeader
+          title={tabConfig.title}
+          subtitle={subtitle}
+          liveStatus={liveStatus}
+          actions={actions}
+        />
+
+        <AdminTabs
+          activeTab={activeTab}
+          onSelect={selectTab}
+          features={features}
+          counts={{
+            roster: activeStudents.length,
+            connections: overview?.connections.connections,
+          }}
+        />
+      </div>
 
       <div key={activeTab} className="admin-view">
         {activeTab === "overview" && (
@@ -494,6 +522,7 @@ export default function SchoolAdminPage() {
           <ReportsTab
             downloadingReport={downloadingReport}
             downloadReport={downloadReport}
+            onViewRoster={() => selectTab("roster")}
           />
         )}
       </div>

@@ -233,3 +233,34 @@ body {
     animation: none !important;
   }
 }
+
+/* --- Printing the semester report ---
+   The entrance animations would otherwise print part-way through, so they
+   stop. The named page gives the report its own margins without changing how
+   any other page prints. */
+@media print {
+  .admin-enter,
+  .admin-enter-row,
+  .admin-grow-x,
+  .admin-grow-y,
+  .admin-view,
+  .admin-fade-late {
+    animation: none !important;
+  }
+
+  /* The app paints its page charcoal, with the school's own panel on top. A
+     report that ends part-way down its last page would print that charcoal
+     below it. */
+  html:has(.semester-report),
+  body:has(.semester-report) {
+    background: #fff !important;
+  }
+}
+
+@page semester-report {
+  margin: 16mm;
+}
+
+.semester-report {
+  page: semester-report;
+}
