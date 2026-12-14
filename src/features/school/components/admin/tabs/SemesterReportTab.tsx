@@ -229,6 +229,7 @@ export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props
           ) : (
             <GenerateButton
               semesterLabel={selected?.label ?? "semester"}
+              logoUrl={logoUrl}
               busy={busy}
               message={PROGRESS_MESSAGES[progressIndex(elapsed)]}
               hasReport={report !== null}

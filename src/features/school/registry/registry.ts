@@ -43,6 +43,7 @@ export const ORG_REGISTRY: Record<string, OrgConfig> = {
       backgroundColor: "#FFFFFF",
       textColor: "#333F48",
       logoUrl: "/orgs/ut/logo.svg",
+      reportLogoUrl: "/orgs/ut/shield.png",
       faviconUrl: "/orgs/ut/favicon.ico",
       wordmark: "University of Texas",
       shortName: "UT",
