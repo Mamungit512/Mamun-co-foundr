@@ -1,9 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
-import { defaultTerms, type Semester } from "@/lib/semesters";
+import {
+  defaultTerms,
+  SCHOOL_TIME_ZONE,
+  type Semester,
+} from "@/lib/semesters";
+import { ORG_REGISTRY } from "@/features/school/registry/registry";
 
-// The one place a school's term list comes from. Today that is the calendar
-// rule. When schools can save their own dates, this is the function that
-// overlays them, and nothing that calls it needs to change.
+// The one place a school's term list comes from: its published dates from the
+// registry, with the calendar rule for the rest. When schools can save their own
+// dates, this is the function that overlays them.
 export async function getTermsForOrg(
   orgId: string,
   now: Date = new Date(),
@@ -14,7 +19,7 @@ export async function getTermsForOrg(
   );
 
   const [org, firstProfile] = await Promise.all([
-    db.from("organizations").select("created_at").eq("id", orgId).single(),
+    db.from("organizations").select("created_at, slug").eq("id", orgId).single(),
     db
       .from("school_profiles")
       .select("created_at")
@@ -35,5 +40,10 @@ export async function getTermsForOrg(
     ? new Date(Math.min(...dates.map((d) => d.getTime())))
     : now;
 
-  return defaultTerms(since, now);
+  return defaultTerms(
+    since,
+    now,
+    SCHOOL_TIME_ZONE,
+    ORG_REGISTRY[org.data.slug]?.semesterReport?.terms,
+  );
 }

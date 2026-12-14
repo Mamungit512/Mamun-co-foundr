@@ -1,3 +1,5 @@
+import type { TermDates } from "@/lib/semesters";
+
 export type OrgBranding = {
   primaryColor: string;
   accentColor: string;
@@ -73,6 +75,8 @@ export type OrgSeo = {
 export type OrgSemesterReport = {
   /** What is coming next, shown under "What's next", e.g. ["Workspace Collaboration", "faculty check-ins"]. */
   roadmap: string[];
+  /** The school's published term dates. Terms not listed use the calendar rule. */
+  terms?: TermDates[];
 };
 
 export type OrgConfig = {

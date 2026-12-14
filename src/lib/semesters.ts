@@ -1,9 +1,9 @@
 // Semesters ("terms") for the semester report.
 //
 // Every helper here works on a list of terms, so where the list comes from can
-// change without touching them. Today the list is built from the calendar rule
-// below. Later, dates an admin has saved for their school replace those
-// defaults term by term.
+// change without touching them. A school with published academic dates supplies
+// them term by term, and any term it has no dates for falls back to the
+// calendar rule below.
 //
 // The calendar rule, read in the school's timezone so a signup at 11pm on
 // Jul 31 in Austin counts toward Summer, not Fall:
@@ -21,10 +21,23 @@ export type Semester = {
   label: string;
   /** First instant counted in the semester (inclusive), as an ISO string. */
   startsAt: string;
-  /** First instant of the next semester (exclusive), as an ISO string. */
+  /**
+   * First instant no longer counted (exclusive), as an ISO string. A school's
+   * published terms can leave a break before the next one starts.
+   */
   endsAt: string;
-  /** "estimated" until someone at the school has set the dates. */
+  /** "estimated" unless the dates are the school's published ones. */
   status: "estimated" | "confirmed";
+};
+
+/** A school's published dates for one term, as calendar days in its timezone. */
+export type TermDates = {
+  /** e.g. "fall-2026". */
+  id: string;
+  /** First day counted, "YYYY-MM-DD". */
+  firstDay: string;
+  /** Last day counted, "YYYY-MM-DD". */
+  lastDay: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -87,11 +100,16 @@ function zoneOffsetMs(instant: number, timeZone: string): number {
   return asUtc - Math.floor(instant / 1000) * 1000;
 }
 
-// The UTC instant at which a wall clock in `timeZone` reads midnight on the
-// 1st of `month`. Terms start on the 1st, and daylight saving changes at 2am
-// in March and November, so the midnight is never ambiguous.
-function monthStartUtc(year: number, month: number, timeZone: string): Date {
-  const guess = Date.UTC(year, month - 1, 1);
+// The UTC instant at which a wall clock in `timeZone` reads midnight at the
+// start of the given day. A day past the end of its month rolls over. Daylight
+// saving changes at 2am, so that midnight is never ambiguous.
+function dayStartUtc(
+  year: number,
+  month: number,
+  day: number,
+  timeZone: string,
+): Date {
+  const guess = Date.UTC(year, month - 1, day);
   const first = guess - zoneOffsetMs(guess, timeZone);
   // The guess can land on the other side of a daylight saving change from the
   // true midnight, so settle on the offset that applies at the result.
@@ -105,6 +123,14 @@ function nextSeason({ season, year }: SeasonYear): SeasonYear {
   if (season === "summer") return { season: "fall", year };
   return { season: "spring", year: year + 1 };
 }
+
+function priorSeason({ season, year }: SeasonYear): SeasonYear {
+  if (season === "fall") return { season: "summer", year };
+  if (season === "summer") return { season: "spring", year };
+  return { season: "fall", year: year - 1 };
+}
+
+const termId = ({ season, year }: SeasonYear) => `${season}-${year}`;
 
 // A single number that orders season-years chronologically.
 const ordinal = ({ season, year }: SeasonYear) =>
@@ -127,34 +153,77 @@ function calendarTerm(sy: SeasonYear, timeZone: string): Semester {
   }
   const next = nextSeason(sy);
   return {
-    id: `${sy.season}-${sy.year}`,
+    id: termId(sy),
     label: `${SEASON_LABELS[sy.season]} ${sy.year}`,
-    startsAt: monthStartUtc(
+    startsAt: dayStartUtc(
       sy.year,
       SEASON_START_MONTH[sy.season],
+      1,
       timeZone,
     ).toISOString(),
-    endsAt: monthStartUtc(
+    endsAt: dayStartUtc(
       next.year,
       SEASON_START_MONTH[next.season],
+      1,
       timeZone,
     ).toISOString(),
     status: "estimated",
   };
 }
 
+// The start and exclusive end of a published term.
+function publishedBounds(dates: TermDates, timeZone: string) {
+  const at = (day: string, plus: number) => {
+    const [y, m, d] = day.split("-").map(Number);
+    return dayStartUtc(y, m, d + plus, timeZone).toISOString();
+  };
+  return { startsAt: at(dates.firstDay, 0), endsAt: at(dates.lastDay, 1) };
+}
+
+// One term: the school's published dates if it has them, otherwise the calendar
+// rule, fitted around any published neighbor so that two terms never overlap.
+function buildTerm(
+  sy: SeasonYear,
+  published: TermDates[],
+  timeZone: string,
+): Semester {
+  const boundsFor = (which: SeasonYear) => {
+    const dates = published.find((t) => t.id === termId(which));
+    return dates ? publishedBounds(dates, timeZone) : null;
+  };
+  const term = calendarTerm(sy, timeZone);
+  const own = boundsFor(sy);
+  if (own) return { ...term, ...own, status: "confirmed" };
+
+  const before = boundsFor(priorSeason(sy));
+  const after = boundsFor(nextSeason(sy));
+  return {
+    ...term,
+    // ISO strings in the same format sort chronologically.
+    startsAt:
+      before && before.endsAt > term.startsAt ? before.endsAt : term.startsAt,
+    // Runs right up to the next published term, so the days in between are
+    // still counted somewhere.
+    endsAt: after ? after.startsAt : term.endsAt,
+  };
+}
+
 /**
- * The default term list for a school, oldest first: every term from the one
- * containing `since` (when the school joined) through the one after the term
+ * The term list for a school, oldest first: every term that had not ended by
+ * `since` (when the school joined) through the one after the calendar season
  * containing `now`. The extra future term lets the report say what comes next.
- * All terms are "estimated".
+ * Terms without `published` dates are "estimated".
  */
 export function defaultTerms(
   since: Date,
   now: Date = new Date(),
   timeZone: string = SCHOOL_TIME_ZONE,
+  published: TermDates[] = [],
 ): Semester[] {
-  const start = seasonYearAt(since > now ? now : since, timeZone);
+  const from = since > now ? now : since;
+  // One season early: a published term can start after its season does, which
+  // leaves `from` still inside the term before.
+  const start = priorSeason(seasonYearAt(from, timeZone));
   const end = nextSeason(seasonYearAt(now, timeZone));
   const terms: Semester[] = [];
   for (
@@ -162,9 +231,9 @@ export function defaultTerms(
     ordinal(sy) <= ordinal(end);
     sy = nextSeason(sy)
   ) {
-    terms.push(calendarTerm(sy, timeZone));
+    terms.push(buildTerm(sy, published, timeZone));
   }
-  return terms;
+  return terms.filter((t) => new Date(t.endsAt) > from);
 }
 
 // ---------------------------------------------------------------------------
@@ -252,8 +321,8 @@ export function formatDay(
 
 /**
  * The dates a report counted, as the school sees them: "Aug 1, 2026 to
- * Dec 31, 2026". The end of a semester is the first instant of the next one,
- * so the last day shown is the day before it.
+ * Dec 31, 2026". The end of a semester is exclusive, so the last day shown is
+ * the day before it.
  */
 export function formatSemesterRange(
   semester: Pick<Semester, "startsAt" | "endsAt">,

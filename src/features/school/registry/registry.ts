@@ -43,12 +43,29 @@ export const ORG_REGISTRY: Record<string, OrgConfig> = {
       backgroundColor: "#FFFFFF",
       textColor: "#333F48",
       logoUrl: "/orgs/ut/logo.svg",
+      reportLogoUrl: "/orgs/ut/shield.png",
       faviconUrl: "/orgs/ut/favicon.ico",
       wordmark: "University of Texas",
       shortName: "UT",
     },
     semesterReport: {
       roadmap: ["Workspace Collaboration", "faculty check-ins"],
+      // UT Austin registrar academic calendars (registrar.utexas.edu/calendars).
+      // Fall 2030 is not published yet.
+      terms: [
+        { id: "fall-2026", firstDay: "2026-08-24", lastDay: "2026-12-14" },
+        { id: "spring-2027", firstDay: "2027-01-11", lastDay: "2027-05-03" },
+        { id: "summer-2027", firstDay: "2027-06-03", lastDay: "2027-08-16" },
+        { id: "fall-2027", firstDay: "2027-08-23", lastDay: "2027-12-13" },
+        { id: "spring-2028", firstDay: "2028-01-18", lastDay: "2028-05-08" },
+        { id: "summer-2028", firstDay: "2028-06-07", lastDay: "2028-08-21" },
+        { id: "fall-2028", firstDay: "2028-08-28", lastDay: "2028-12-18" },
+        { id: "spring-2029", firstDay: "2029-01-08", lastDay: "2029-04-30" },
+        { id: "summer-2029", firstDay: "2029-06-06", lastDay: "2029-08-20" },
+        { id: "fall-2029", firstDay: "2029-08-27", lastDay: "2029-12-17" },
+        { id: "spring-2030", firstDay: "2030-01-14", lastDay: "2030-05-06" },
+        { id: "summer-2030", firstDay: "2030-06-05", lastDay: "2030-08-19" },
+      ],
     },
     landing: {
       headline: "Find your co-founder at the University of Texas.",

@@ -70,8 +70,8 @@ export default function PublicFooter({ slug }: { slug: string }) {
           className="border-t pt-5 text-xs text-white/60"
           style={{ borderColor: "rgba(255,255,255,0.08)" }}
         >
-          © 2026 University of Texas Co-Foundr. Powered by Mamun. All rights
-          reserved.
+          © {new Date().getFullYear()} University of Texas Co-Foundr. Powered
+          by Mamun. All rights reserved.
         </div>
       </div>
     </footer>

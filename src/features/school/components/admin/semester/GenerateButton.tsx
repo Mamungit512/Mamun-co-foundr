@@ -1,9 +1,11 @@
 "use client";
 
-import { FaFilePdf } from "react-icons/fa";
+import Image from "next/image";
 
 type Props = {
   semesterLabel: string;
+  /** The school's mark, drawn on its own color. */
+  logoUrl: string;
   busy: boolean;
   /** The current progress message, shown while busy. */
   message: string;
@@ -15,11 +17,12 @@ type Props = {
   onClick: () => void;
 };
 
-// A PDF icon as a button, filled with the school's color. While the report
+// The school's mark as a button, filled with the school's color. While the report
 // builds, a ring turns around it. With reduced motion on, the ring stays still
 // and the message carries it.
 export default function GenerateButton({
   semesterLabel,
+  logoUrl,
   busy,
   message,
   hasReport,
@@ -67,9 +70,13 @@ export default function GenerateButton({
           }`}
           style={{ backgroundColor: "var(--org-primary)" }}
         >
-          <FaFilePdf
-            aria-hidden="true"
-            className={compact ? "h-4 w-4 text-white" : "h-1/3 w-1/3 text-white"}
+          {/* Empty alt: the button already says what it does. */}
+          <Image
+            src={logoUrl}
+            alt=""
+            width={96}
+            height={96}
+            className="h-3/5 w-3/5 object-contain"
           />
         </span>
       </button>
