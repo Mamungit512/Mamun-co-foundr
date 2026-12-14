@@ -106,7 +106,7 @@ function Footer() {
         {/* Bottom: copyright + LinkedIn */}
         <div className="flex items-center justify-between pt-6">
           <p className="text-base text-(--mist-white) opacity-40">
-            © 2026 Mamun. All rights reserved.
+            © {new Date().getFullYear()} Mamun. All rights reserved.
           </p>
           <a
             href="https://www.linkedin.com/company/mamunic/?viewAsMember=true"

@@ -7,6 +7,7 @@ import ReportView from "./ReportView";
 
 const buttonProps = {
   semesterLabel: "Fall 2026",
+  logoUrl: "/orgs/ut/shield.png",
   busy: false,
   message: "Counting signups…",
   hasReport: false,
@@ -24,12 +25,11 @@ describe("GenerateButton", () => {
     expect(html).not.toContain("animate-spin");
   });
 
-  it("shows a PDF icon, not the school's logo", () => {
+  it("shows the school's mark, which screen readers skip", () => {
     const html = button();
-    expect(html).toContain("<svg");
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).not.toContain("<img");
-    expect(html).not.toContain("logo.svg");
+    expect(html).toContain("<img");
+    expect(html).toContain("shield.png");
+    expect(html).toContain('alt=""');
   });
 
   it("shrinks beside its label once a report is on screen", () => {

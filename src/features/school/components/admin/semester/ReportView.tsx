@@ -19,7 +19,7 @@ type Props = {
   story: SemesterStory | null;
   logoUrl: string;
   logoAlt: string;
-  /** Buttons for the header, such as Save as PDF. Never printed. */
+  /** Buttons for the header, such as Save as PDF. Never printed or saved. */
   actions?: ReactNode;
   /** Opens the Roster. Leave out to hide the link to student profiles. */
   onViewRoster?: () => void;
@@ -29,7 +29,8 @@ const rule = { borderColor: "var(--ui-border)" };
 
 // The report itself, laid out as one page: school mark and title with the
 // actions on the right, the story, then the numbers, then who and where.
-// `semester-report` is the hook the print stylesheet uses to save it as a PDF.
+// `semester-report` is what Save as PDF draws, and the hook for the print
+// stylesheet. `report-block` marks what must not split across pages.
 export default function ReportView({
   report,
   story,
@@ -89,7 +90,10 @@ export default function ReportView({
               </p>
             </div>
             {actions && (
-              <div className="flex shrink-0 items-center gap-2 print:hidden">
+              <div
+                className="flex shrink-0 items-center gap-2 print:hidden"
+                data-html2canvas-ignore
+              >
                 {actions}
               </div>
             )}
