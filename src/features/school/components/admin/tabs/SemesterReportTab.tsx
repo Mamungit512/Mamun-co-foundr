@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@clerk/nextjs";
 import { FaChevronDown, FaFilePdf } from "react-icons/fa";
 import type { Semester } from "@/lib/semesters";
 import { createRequestGate } from "@/lib/requestGate";
-import { printWithTitle } from "@/lib/printWithTitle";
+import { downloadPdf } from "@/lib/downloadPdf";
 import type { SemesterReport } from "@/features/school/services/reports/semesterMath";
 import { buildSemesterStory } from "@/features/school/services/reports/semesterStory";
 import { useSchool } from "@/features/school/components/SchoolContext";
@@ -48,6 +48,8 @@ export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props
   const [semesterId, setSemesterId] = useState("");
   const [state, setState] = useState<State>({ phase: "idle" });
   const [elapsed, setElapsed] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const reportRef = useRef<HTMLDivElement>(null);
   // A slow response for a semester the admin has since left must not land on
   // the screen.
   const [gate] = useState(createRequestGate);
@@ -143,6 +145,20 @@ export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props
 
   const busy = state.phase === "loading";
 
+  const savePdf = async (title: string) => {
+    const element =
+      reportRef.current?.querySelector<HTMLElement>(".semester-report");
+    if (!element || saving) return;
+    setSaving(true);
+    try {
+      await downloadPdf(element, title, ".report-block");
+    } catch {
+      adminToast.error("Could not save the PDF. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div
@@ -235,49 +251,43 @@ export default function SemesterReportTab({ onViewRoster, onOpenExports }: Props
         )}
       </div>
 
-      {report && (
+      {report && onOpenExports && (
         <p
           className="text-sm print:hidden"
           style={{ color: "var(--ui-text-muted)" }}
         >
-          To forward it, choose Save as PDF as the destination in the print
-          window.
-          {onOpenExports && (
-            <>
-              {" "}
-              Need the raw data?{" "}
-              <button
-                type="button"
-                onClick={onOpenExports}
-                className="cursor-pointer touch-manipulation font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)]"
-                style={{ color: "var(--org-primary)" }}
-              >
-                Open the CSV exports
-              </button>
-              .
-            </>
-          )}
+          Need the raw data?{" "}
+          <button
+            type="button"
+            onClick={onOpenExports}
+            className="cursor-pointer touch-manipulation font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--org-primary)]"
+            style={{ color: "var(--org-primary)" }}
+          >
+            Open the CSV exports
+          </button>
+          .
         </p>
       )}
 
       {report && (
-        <ReportView
-          report={report}
-          story={story}
-          logoUrl={logoUrl}
-          logoAlt={logoAlt}
-          onViewRoster={onViewRoster}
-          actions={
-            <AdminPrimaryButton
-              onClick={() =>
-                printWithTitle(story?.title ?? report.semester.label)
-              }
-            >
-              <FaFilePdf aria-hidden="true" className="h-3.5 w-3.5" />
-              Save as PDF
-            </AdminPrimaryButton>
-          }
-        />
+        <div ref={reportRef}>
+          <ReportView
+            report={report}
+            story={story}
+            logoUrl={logoUrl}
+            logoAlt={logoAlt}
+            onViewRoster={onViewRoster}
+            actions={
+              <AdminPrimaryButton
+                disabled={saving}
+                onClick={() => savePdf(story?.title ?? report.semester.label)}
+              >
+                <FaFilePdf aria-hidden="true" className="h-3.5 w-3.5" />
+                {saving ? "Saving…" : "Save as PDF"}
+              </AdminPrimaryButton>
+            }
+          />
+        </div>
       )}
     </div>
   );
